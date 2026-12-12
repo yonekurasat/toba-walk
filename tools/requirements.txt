@@ -1,0 +1,6 @@
+# Needed only to re-create the committed geographic assets, never by app.py
+mapbox-vector-tile==2.3.0
+numpy>=2.0
+Pillow>=11.0
+scipy>=1.14
+shapely>=2.1

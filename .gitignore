@@ -1,0 +1,9 @@
+persistent-run.log
+server.log
+server.pid
+__pycache__/
+.cache/
+.venv/
+.DS_Store
+.history/
+toba-walk.bundle

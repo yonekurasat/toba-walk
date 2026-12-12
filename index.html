@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#268add">
+  <title>Toba Walk · 鳥羽 — Mie, Japan</title>
+  <link rel="icon" href="assets/pin.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/Outfit.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/TobaJP.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="vendor/three.module.js">
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body class="loading">
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="pin" viewBox="0 0 24 32"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 31C10 27 1 18 1 12a11 11 0 1 1 22 0c0 6-9 15-11 19ZM12 6a6 6 0 1 0 .01 0Z"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5"/></symbol>
+    <symbol id="shrink" viewBox="0 0 24 24"><path d="M8 3v5H3m18 0h-5V3m0 18v-5h5M3 16h5v5"/></symbol>
+    <symbol id="mute" viewBox="0 0 24 24"><path d="M2 8h5l6-5v18l-6-5H2zM17 9l5 6m0-6-5 6"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M2 8h5l6-5v18l-6-5H2zM16 8q4 4 0 8m3-11q6 7 0 14"/></symbol>
+    <symbol id="question" viewBox="0 0 24 24"><path d="M6.8 7.5C7 1 17.7.9 17.5 7.4c-.1 4.4-5.5 4.3-5.5 8" stroke-width="2.6"/><circle cx="12" cy="20" r="1.7" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+    <symbol id="mouse" viewBox="0 0 24 32"><rect x="2" y="1.5" width="20" height="29" rx="10"/><path d="M12 2v10M3 12h18"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 21V3m-8 8 8-8 8 8" stroke-width="3.1"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M4 3Q4 0 6.5 1.5L22 10.7q2 1.3 0 2.6l-15.5 9.2Q4 24 4 21Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M7 4v16M17 4v16" stroke-width="5"/></symbol>
+    <symbol id="restart" viewBox="0 0 24 24"><path d="M2 4v6h6M3 10a9 9 0 1 1 1 8"/></symbol>
+    <symbol id="tick" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6" stroke-width="3"/></symbol>
+  </svg>
+  <main id="app">
+    <canvas id="view" tabindex="0" aria-label="Toba waterfront in 3D. Walk with WASD. Click to look around, or drag. Press M for the map."></canvas>
+    <section id="hud" aria-label="Walking controls">
+      <header id="location">
+        <svg><use href="#pin"/></svg>
+        <div><h1>Toba Station</h1><p lang="ja">鳥羽駅</p></div>
+      </header>
+      <nav aria-label="View options">
+        <button class="circle" id="audio" title="Turn on sound" aria-label="Turn on sound" aria-pressed="false"><svg><use href="#mute"/></svg></button>
+        <button class="circle" id="help" title="Walking controls (?)" aria-label="Walking controls"><svg><use href="#question"/></svg></button>
+        <button class="circle" id="fullscreen" title="Full screen (F)" aria-label="Full screen"><svg><use href="#expand"/></svg></button>
+      </nav>
+      <div id="waypoint" aria-hidden="true">
+        <span><svg><use href="#arrow"/></svg></span>
+        <div><b>Dolphin Fountain</b><strong></strong></div>
+      </div>
+      <div id="island">Sakate Island<small lang="ja">坂手島</small></div>
+      <button id="mini" title="Open route map (M)" aria-label="Open route map">
+        <canvas id="miniMap" width="520" height="520"></canvas>
+        <span>N</span>
+      </button>
+      <div id="legend" aria-hidden="true">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span>
+        <span><svg><use href="#mouse"/></svg> Look</span>
+        <span><kbd>Shift</kbd> Run</span>
+        <span><kbd>M</kbd> Map</span>
+      </div>
+      <button id="guide" title="Toggle guided walk (G)"><svg><use href="#play"/></svg><span>Guided walk</span></button>
+      <div id="stick" aria-label="Drag to walk" role="group"><div></div></div>
+      <div id="notice" role="status"></div>
+    </section>
+    <div id="load" aria-live="polite"><svg><use href="#pin"/></svg><span>Loading Toba…</span></div>
+    <dialog id="atlas" aria-labelledby="mapTitle">
+      <div class="mapWrap"><canvas id="map" aria-label="Map of the route from Toba Station to Toba Aquarium"></canvas><span class="north">N</span></div>
+      <section>
+        <div class="title"><h2 id="mapTitle">Route map</h2><button class="close" aria-label="Close map"><svg><use href="#cross"/></svg></button></div>
+        <p class="summary" id="length"></p>
+        <div id="locations"></div>
+        <p class="hint">Choose a stop to go there.</p>
+        <div class="credits"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">GSI</a> · <a href="https://nlftp.mlit.go.jp/ksj/" target="_blank" rel="noopener">MLIT</a></div>
+      </section>
+    </dialog>
+    <dialog id="manual" aria-labelledby="helpTitle" aria-describedby="intro">
+      <div class="title"><h2 id="helpTitle">Walking in Toba</h2><button class="close" aria-label="Close controls"><svg><use href="#cross"/></svg></button></div>
+      <p id="intro">Walk from Toba Station to the aquarium via the dolphin fountain and Kamome Promenade. The orange arrow points along the route.</p>
+      <dl class="desktop-help">
+        <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Walk</dd>
+        <dt>Click or drag</dt><dd>Look around</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Release the mouse</dd>
+        <dt>Arrow keys</dt><dd>Turn and look up or down</dd>
+        <dt><kbd>Shift</kbd></dt><dd>Run</dd>
+        <dt><kbd>G</kbd> <kbd>M</kbd></dt><dd>Guided walk · Route map</dd>
+        <dt><kbd>H</kbd> <kbd>F</kbd></dt><dd>Hide controls · Full screen</dd>
+        <dt><kbd>R</kbd></dt><dd>Return to the station</dd>
+      </dl>
+      <p class="touch-help">Drag the left stick to walk. Swipe the scene to look around. Tap the small map to visit a stop.</p>
+      <p>Guided walk follows the footpath from its nearest point. Look around as you go, or move to take over.</p>
+      <button id="home"><svg><use href="#restart"/></svg>Return to station</button>
+      <footer>Stylized reconstruction of Toba, Mie, Japan. The buildings and street details are approximate. The map is for exploring the scene.</footer>
+    </dialog>
+  </main>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
